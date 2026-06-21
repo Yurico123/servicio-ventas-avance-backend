@@ -1,0 +1,20 @@
+package com.ventas.services;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.ventas.model.Pedidos;
+import com.ventas.repository.DetPedidoRepository;
+import com.ventas.repository.PedidoRespository;
+
+@Service
+public class VentaService {
+
+		@Autowired
+		private PedidoRespository pedidoRepository;
+		
+		@Autowired
+		private DetPedidoRepository detalleRepository;
+		
+		
+}

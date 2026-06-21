@@ -1,0 +1,27 @@
+package com.ventas.model;
+
+import java.math.BigDecimal;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Data;
+
+@Entity
+@Data
+@Table(name = "detallepedidos")
+public class DetallePedidos {
+
+	private Integer idPedido;
+
+	@Id
+	private Integer idItem;
+	
+	private Integer idProducto;
+	
+	private Integer cantidad;
+	
+	private BigDecimal precioUnitario;
+	
+	private Boolean estado;
+}

@@ -1,0 +1,120 @@
+package com.ventas.services;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.ventas.dto.DetallePedidoDTO;
+import com.ventas.dto.PedidoDetalleResponseDTO;
+import com.ventas.dto.VentaRequestDTO;
+import com.ventas.dto.VentaResponseDTO;
+import com.ventas.model.DetallePedidos;
+import com.ventas.model.Pedidos;
+import com.ventas.repository.DetallePedidoRepository;
+import com.ventas.repository.PedidoRespository;
+
+import jakarta.transaction.Transactional;
+
+@Service
+@Transactional
+public class VentaService {
+
+		@Autowired
+		private PedidoRespository pedidoRepository;
+		
+		@Autowired
+		private DetallePedidoRepository detalleRepository;
+		
+		
+		public VentaResponseDTO registrarVenta(VentaRequestDTO request) {
+		
+			Pedidos pedido = new Pedidos();
+			
+			pedido.setIdCliente(request.getIdCliente());
+			pedido.setIdSucursal(request.getIdSucursal());
+			pedido.setIdEmpleado(request.getIdEmpleado());
+			pedido.setFechaPedido(LocalDate.now());
+			pedido.setEstado("REGISTRADO");
+			
+			pedido = pedidoRepository.save(pedido);
+			
+			int item = 1;
+			
+			if(request.getDetallePedido() == null ||
+					   request.getDetallePedido().isEmpty()) {
+
+					    throw new RuntimeException(
+					        "Debe registrar al menos un producto");
+					}
+			
+			for(DetallePedidoDTO dto : request.getDetallePedido()) {
+				
+				DetallePedidos detallePedido = new DetallePedidos();
+				
+				detallePedido.setIdItem(item++);
+				detallePedido.setIdPedido(pedido.getId());
+				detallePedido.setIdProducto(dto.getIdProducto());
+				detallePedido.setCantidad(dto.getCantidad());
+				detallePedido.setEstado(true);
+				detallePedido.setPrecioUnitario(BigDecimal.ZERO);
+				detalleRepository.save(detallePedido);
+			}
+			
+			return new VentaResponseDTO(pedido.getId(), pedido.getFechaPedido(),pedido.getEstado(),"Venta registrada correctamente");
+		}
+		
+		public PedidoDetalleResponseDTO obtenerPedido(Integer idPedido) {
+			
+			Pedidos pedido = pedidoRepository.findById(idPedido)
+					.orElseThrow(() -> new ResponseStatusException(
+							HttpStatus.NOT_FOUND,"Pedido no encontrado"
+							));
+			
+			List<DetallePedidos> detallePedido = detalleRepository.findByIdPedido(idPedido);
+			
+			PedidoDetalleResponseDTO response = new PedidoDetalleResponseDTO();
+			
+			response.setIdPedido(pedido.getId());
+			response.setIdCliente(pedido.getIdCliente());
+			response.setIdSucursal(pedido.getIdSucursal());
+			response.setIdEmpleado(pedido.getIdEmpleado());
+			response.setFechaPedido(pedido.getFechaPedido());
+			response.setEstado(pedido.getEstado());
+			
+			List<DetallePedidoDTO> lstDetalles = detallePedido.stream().map(det -> {
+				DetallePedidoDTO dto = new DetallePedidoDTO();
+				
+				dto.setIdProducto(det.getIdProducto());
+				dto.setCantidad(det.getCantidad());
+				
+				return dto;
+			}).toList();
+			
+			response.setDetallePedido(lstDetalles);
+
+			return response;
+		}
+		
+		public List<Pedidos> listarPedidos(){
+			
+			return pedidoRepository.findAll();
+		}
+		
+		public VentaResponseDTO anularPedido(Integer idPedido) {
+			Pedidos pedido = pedidoRepository.findById(idPedido)
+					.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Pedido no encontrado"));
+			
+			pedido.setEstado("ANULADO");
+			
+			pedidoRepository.save(pedido);
+			
+			return new VentaResponseDTO(
+					pedido.getId(), pedido.getFechaPedido(), pedido.getEstado(),"Pedido anulado correctamente"
+					);
+		}
+			
+}

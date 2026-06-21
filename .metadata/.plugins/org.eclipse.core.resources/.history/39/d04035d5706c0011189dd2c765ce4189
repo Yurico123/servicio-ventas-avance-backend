@@ -1,0 +1,71 @@
+package com.ventas.services;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.ventas.dto.DetallePedidoResponseDTO;
+import com.ventas.dto.PedidoDetalleResponseDTO;
+import com.ventas.dto.VentaRequestDTO;
+import com.ventas.dto.VentaResponseDTO;
+import com.ventas.model.DetallePedidos;
+import com.ventas.model.Pedidos;
+import com.ventas.repository.DetallePedidoRepository;
+import com.ventas.repository.PedidoRespository;
+
+import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+
+@Service
+@NoArgsConstructor
+@AllArgsConstructor
+@Transactional
+public class VentaService {
+
+		@Autowired
+		private PedidoRespository pedidoRepository;
+		
+		@Autowired
+		private DetallePedidoRepository detalleRepository;
+		
+		@Override
+		public VentaResponseDTO registrarVenta(VentaRequestDTO request) {
+		
+			Pedidos pedido = new Pedidos();
+			
+			pedido.setIdCliente(request.getIdCliente());
+			pedido.setIdSucursal(request.getIdSucursal());
+			pedido.setIdEmpleado(request.getIdEmpleado());
+			pedido.setFechaPedido(LocalDate.now());
+			pedido.setEstado("REGISTRADO");
+			
+			pedido = pedidoRepository.save(pedido);
+			
+			int item = 1;
+			
+			for(DetallePedidoResponseDTO dto : request.getDetallePedido()) {
+				
+				DetallePedidos detallePedido = new DetallePedidos();
+				
+				detallePedido.setIdItem(item++);
+				detallePedido.setIdPedido(pedido.getId());
+				detallePedido.setIdProducto(dto.getIdProducto());
+				detallePedido.setCantidad(dto.getIdProducto());
+				detallePedido.setEstado(true);
+				detallePedido.setPrecioUnitario(BigDecimal.ZERO);
+				detalleRepository.save(detallePedido);
+			}
+			
+			return new VentaResponseDTO(pedido.getId(), pedido.getFechaPedido(),pedido.getEstado(),"Venta registrada correctamente");
+		}
+		
+		public PedidoDetalleResponseDTO obtenerPedido(Integer idPedido) {
+			
+			return response;
+		}
+		
+		
+			
+}

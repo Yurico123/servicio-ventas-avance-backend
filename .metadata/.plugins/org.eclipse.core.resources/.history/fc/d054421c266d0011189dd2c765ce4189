@@ -1,0 +1,14 @@
+package com.ventas.feign;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import agro.productos.dto.ProductoDto;
+
+@FeignClient(name = "servicio-productos", url = "http://localhost:8083/api/productos")
+public interface ProductoFeign {
+
+	@GetMapping("/api/productos/{id}")
+	ProductoDto getProducto(@PathVariable Integer id);
+}

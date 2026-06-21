@@ -1,0 +1,5 @@
+package com.ventas.services;
+
+public class VentaService {
+
+}

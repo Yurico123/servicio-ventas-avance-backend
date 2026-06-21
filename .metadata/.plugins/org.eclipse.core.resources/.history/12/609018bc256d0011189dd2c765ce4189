@@ -1,0 +1,8 @@
+package com.ventas.feign;
+
+import org.springframework.cloud.openfeign.FeignClient;
+
+@FeignClient(name = "servicio-productos", url = "http://localhost:8083/api/productos")
+public class ProductoFeign {
+
+}

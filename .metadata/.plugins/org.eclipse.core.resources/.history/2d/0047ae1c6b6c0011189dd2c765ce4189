@@ -1,0 +1,12 @@
+package com.ventas.dto;
+
+import lombok.Data;
+
+@Data
+public class DetalleVentaDTO {
+//utilizar para registrar la venta
+	private Integer idProducto; 
+	
+	private Integer cantidad;
+	
+}
