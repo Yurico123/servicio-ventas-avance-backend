@@ -11,13 +11,13 @@ public abstract class BaseEntity implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "n_id")
+	@Column(name = "nId")
 	protected Integer id;
 
-	@Column(name = "s_descripcion")
+	@Column(name = "sDescripcion")
 	protected String descripcion;
 
-	@Column(name = "b_estado")
+	@Column(name = "bEstado")
 	protected Boolean estado;
 
 	public Integer getId() {

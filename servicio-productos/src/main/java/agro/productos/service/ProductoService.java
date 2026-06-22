@@ -12,6 +12,8 @@ import agro.productos.dto.ProductoDto;
 import agro.productos.mapper.ProductoMapper;
 import agro.productos.model.Producto;
 import agro.productos.repository.ProductoRepository;
+import jakarta.transaction.Transactional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -92,5 +94,32 @@ public class ProductoService extends BaseService<Producto, ProductoDto, Integer>
         }
 
         return dto;
+    }
+    
+    public Integer consultarStock(Integer idProducto) {
+
+        Producto producto = repository.findById(idProducto)
+                .orElseThrow(() ->
+                        new RuntimeException("Producto no encontrado"));
+
+        return producto.getStock();
+    }
+    
+    @Transactional
+    public void descontarStock(Integer idProducto, Integer cantidad) {
+
+        Producto producto = repository.findById(idProducto)
+                .orElseThrow(() ->
+                        new RuntimeException("Producto no encontrado"));
+
+        if (producto.getStock() < cantidad) {
+            throw new RuntimeException(
+                    "Stock insuficiente para el producto "
+                    + producto.getDescripcion());
+        }
+
+        producto.setStock(producto.getStock() - cantidad);
+
+        repository.save(producto);
     }
 }

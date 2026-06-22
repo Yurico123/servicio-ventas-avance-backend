@@ -14,7 +14,6 @@ import com.ventas.dto.VentaRequestDTO;
 import com.ventas.dto.VentaResponseDTO;
 import com.ventas.feign.ClienteDTO;
 import com.ventas.feign.ClienteFeignClient;
-import com.ventas.feign.ProductoDTO;
 import com.ventas.feign.ProductoFeignClient;
 import com.ventas.model.DetallePedidos;
 import com.ventas.model.Pedidos;
@@ -41,11 +40,9 @@ public class VentaService {
 		public VentaResponseDTO registrarVenta(VentaRequestDTO request) {
 
 	        validarRequest(request);
-
 	        validarCliente(request.getIdCliente());
 
 	        Pedidos pedido = crearPedido(request);
-
 	        pedido = pedidoRepository.save(pedido);
 
 	        procesarDetalles(request.getDetallePedido(), pedido);
@@ -100,21 +97,41 @@ public class VentaService {
 			}
 		}
 		
-		private void validarStock(ProductoDTO producto, DetallePedidoDTO dto) {
-			if (producto.getStock() < dto.getCantidad()) {
-				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock insuficiente" + dto.getIdProducto());
+		private void validarProducto(Integer idProducto) {
+		    productoFeign.getProducto(idProducto);
+		}
+		
+		private Integer consultarStock(Integer idProducto) {
+		    return productoFeign.consultarStock(idProducto);
+		}
+		
+		private void validarStock(Integer idProducto, Integer cantidad) {
+			
+			Integer stock = consultarStock(idProducto);
+			
+			if (stock < cantidad) {
+				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stock insuficiente para producto ID" + idProducto);
 			}
 		}
 		
+		private void descontarStock(DetallePedidoDTO dto) {
+			productoFeign.restaStock(dto.getIdProducto(), dto.getCantidad());
+		}
+		
 		private void procesarDetalles(List<DetallePedidoDTO> detalles, Pedidos pedido) {
+			
+			int index =1;
+			
 			for (DetallePedidoDTO dto : detalles) {
-				ProductoDTO producto = obtenerProducto(dto.getIdProducto());
 				
-				validarStock(producto, dto);
+				validarStock(dto.getIdProducto(),
+							dto.getCantidad());
 				
 				descontarStock(dto);
 				
-				guardarDetalle(dto, pedido);
+				guardarDetalle(dto, pedido, index);
+				
+				index++;
 			}
 		}
 		
@@ -122,13 +139,6 @@ public class VentaService {
 			return clienteFeign.getCliente(idCliente);
 		}
 		
-		private ProductoDTO obtenerProducto(Integer idProducto) {
-			return productoFeign.getProducto(idProducto);
-		}
-		
-		private void descontarStock(DetallePedidoDTO dto) {
-			productoFeign.restaStock(dto.getIdProducto(), dto.getCantidad());
-		}
 		
 		private Pedidos crearPedido(VentaRequestDTO request) {
 
@@ -142,13 +152,15 @@ public class VentaService {
 	        return pedido;
 	    }
 		
-		private void guardarDetalle(DetallePedidoDTO dto, Pedidos pedido) {
+		private void guardarDetalle(DetallePedidoDTO dto, Pedidos pedido, int index) {
 
-	        DetallePedidos detalle = new DetallePedidos();
-	        detalle.setIdPedido(pedido.getId());
+			DetallePedidos detalle = new DetallePedidos();
+			detalle.setIdPedido(pedido.getId());
 	        detalle.setIdProducto(dto.getIdProducto());
 	        detalle.setCantidad(dto.getCantidad());
 	        detalle.setEstado(true);
+	        
+	        detalle.setIdItem(index);
 
 	        detalleRepository.save(detalle);
 	    }

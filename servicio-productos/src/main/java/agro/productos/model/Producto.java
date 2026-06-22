@@ -9,17 +9,17 @@ import jakarta.persistence.Table;
 public class Producto extends BaseEntity {
 
 	private static final long serialVersionUID = 1L;
-
-	@Column(name = "n_precio_unitario")
+	
+	@Column(name = "nPrecioUnit")
 	private Double precioUnitario;
 
-	@Column(name = "n_stock")
+	@Column(name = "nStock")
 	private Integer stock;
 
-	@Column(name = "n_id_marca")
+	@Column(name = "nIdMarca")
 	private Integer idMarca;
 
-	@Column(name = "n_id_categoria")
+	@Column(name = "nIdCategoria")
 	private Integer idCategoria;
 
 	public Producto() {
@@ -56,4 +56,9 @@ public class Producto extends BaseEntity {
 	public void setIdCategoria(Integer idCategoria) {
 		this.idCategoria = idCategoria;
 	}
+
+	public static long getSerialversionuid() {
+		return serialVersionUID;
+	}
+
 }

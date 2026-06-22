@@ -48,4 +48,17 @@ public class ProductoController {
     public Page<ProductoDto> listarPage(Pageable pageable) {
         return service.getAllActives(pageable);
     }
+    
+    @GetMapping("/{id}/stock")
+    public Integer consultarStock(@PathVariable Integer id) {
+        return service.consultarStock(id);
+    }
+    
+    @PostMapping("/{id}/stock")
+    public void descontarStock(
+            @PathVariable Integer id,
+            @RequestParam Integer cantidad) {
+
+        service.descontarStock(id, cantidad);
+    }
 }

@@ -10,8 +10,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface ProductoFeignClient {
 
 	@GetMapping("/api/productos/{id}")
-	ProductoDTO getProducto(@PathVariable Integer id);
+	ProductoDTO getProducto(@PathVariable("id") Integer id);
 	
-	@PostMapping("/{id}/stock")
+	@GetMapping("/api/productos/{id}/stock")
+    Integer consultarStock(@PathVariable Integer id);
+	
+	@PostMapping("/api/productos/{id}/stock")
 	void restaStock(@PathVariable Integer id, @RequestParam Integer cantidad);
+	
+	
 }

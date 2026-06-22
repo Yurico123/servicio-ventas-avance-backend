@@ -6,6 +6,9 @@
 	</section>
 	<section name="MavenProjectImportWizardPage">
 		<list key="rootDirectory">
+			<item value="C:\Cibertec\DAW 2\ProyectoAvanceServicioVentas\ms-agrotierraviva-cliente"/>
+			<item value="C:\Cibertec\DAW 2\cliente\ms-agrotierraviva-cliente"/>
+			<item value="C:\Cibertec\DAW 2\cliente\ms-cliente\ms-agrotierraviva-cliente"/>
 			<item value="C:\Cibertec\DAW 2\ProyectoAvanceServicioVentas\servicio-productos"/>
 			<item value="C:\Cibertec\DAW 2\ProyectoAvanceServicioVentas\servicio-marcas"/>
 			<item value="C:\Cibertec\DAW 2\ProyectoAvanceServicioVentas\servicio-categorias"/>
